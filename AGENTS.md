@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application rules
+- Keep the dashboard at `/` and use existing UI primitives with semantic tokens in `src/styles.css`; this preserves the app entry point and a consistent visual system.
+- Keep demo interactions in React state and label the workspace as a sample until persistence is requested; this avoids implying that local changes are saved or bookings are live.
+- Centralize currency, date, and time formatting in `src/lib/travel-format.ts` and test localization rules; this keeps all travel displays consistent.
+- Store destination photography through asset pointer JSON files; this keeps binary downloads outside the repository.
