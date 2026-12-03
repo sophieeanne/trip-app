@@ -1,4 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { sampleTrips, type Trip } from '@/lib/trips';
 import { useState, type FormEvent } from 'react';
 import { ArrowDownLeft, ArrowRight, Bell, CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, Compass, CreditCard, Globe2, Hotel, LayoutDashboard, MapPin, Menu, MessageSquare, Plane, Plus, Search, Settings, Sparkles, Users, Vote, Wallet, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -6,8 +7,6 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { formatEuro, formatTravelDate, formatTravelTime } from '@/lib/travel-format';
 import lisbon from '@/assets/lisbon-view.jpg.asset.json';
-import bali from '@/assets/bali.jpg.asset.json';
-import tokyo from '@/assets/tokyo.jpg.asset.json';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
@@ -18,12 +17,7 @@ export const Route = createFileRoute('/')({
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
   ] }), component: Dashboard,
 });
-type Trip = { id: number; title: string; destination: string; start: string; end: string; people: number; image: string; status: string; budget: number };
-const initialTrips: Trip[] = [
-  { id: 1, title: 'A little escape to Lisbon', destination: 'Lisbon, Portugal', start: '2026-12-12', end: '2026-12-17', people: 4, image: lisbon.url, status: 'Ready to go', budget: 2400 },
-  { id: 2, title: 'Bali, here we come', destination: 'Bali, Indonesia', start: '2027-02-08', end: '2027-02-18', people: 6, image: bali.url, status: 'In planning', budget: 4200 },
-  { id: 3, title: 'Tokyo spring getaway', destination: 'Tokyo, Japan', start: '2027-04-02', end: '2027-04-12', people: 3, image: tokyo.url, status: 'In planning', budget: 3600 },
-];
+const initialTrips: Trip[] = sampleTrips;
 const navigation = [
   { title: 'Dashboard', icon: LayoutDashboard }, { title: 'My Trips', icon: Compass }, { title: 'Flights', icon: Plane },
   { title: 'Accommodation', icon: Hotel }, { title: 'Itinerary', icon: CalendarDays }, { title: 'Group Polls', icon: Vote },
@@ -70,8 +64,8 @@ function Dashboard() {
         </section>
         <div className="dashboard-grid"><div>
           <section id="upcoming-trips"><div className="section-heading"><h2>Upcoming trips <span className="ml-2 text-xs font-normal text-muted-foreground">({visibleTrips.length})</span></h2><span className="text-xs text-muted-foreground">Next adventures</span></div>
-          {featured ? <><article className="featured-trip"><img src={featured.image} alt={`City view of ${featured.destination}`} /><div className="featured-shade" /><div className="featured-content"><span className="status"><Check size={11} />{featured.status}</span><h3 className="featured-title">{featured.title}</h3><p className="mb-3 flex items-center gap-1.5 text-xs"><MapPin size={13} />{featured.destination}</p><TripMeta trip={featured} /><div className="trip-bottom"><Avatars count={featured.people} /><Button variant="photo" onClick={() => setSelectedTrip(featured)}>View Trip<ArrowRight /></Button></div></div></article>
-          <div className="trip-grid">{visibleTrips.slice(1).map(trip => <article className="trip-card" key={trip.id}><div className="trip-card-image"><img src={trip.image} alt={trip.destination} /><span className="status">{trip.status}</span></div><div className="trip-card-body"><h3>{trip.title}</h3><TripMeta trip={trip} /><div className="trip-bottom"><Avatars count={trip.people} /><Button variant="ghost" size="icon" aria-label={`View ${trip.title}`} onClick={() => setSelectedTrip(trip)}><ArrowRight /></Button></div></div></article>)}</div></> : <p className="py-12 text-sm text-muted-foreground">No trips match “{search}”.</p>}
+          {featured ? <><article className="featured-trip"><img src={featured.image} alt={`City view of ${featured.destination}`} /><div className="featured-shade" /><div className="featured-content"><span className="status"><Check size={11} />{featured.status}</span><h3 className="featured-title">{featured.title}</h3><p className="mb-3 flex items-center gap-1.5 text-xs"><MapPin size={13} />{featured.destination}</p><TripMeta trip={featured} /><div className="trip-bottom"><Avatars count={featured.people} />{featured.slug ? <Button asChild variant="photo"><Link to="/trips/$tripId" params={{ tripId: featured.slug }}>View Trip<ArrowRight /></Link></Button> : <Button variant="photo" onClick={() => setSelectedTrip(featured)}>View Trip<ArrowRight /></Button>}</div></div></article>
+          <div className="trip-grid">{visibleTrips.slice(1).map(trip => <article className="trip-card" key={trip.id}><div className="trip-card-image"><img src={trip.image} alt={trip.destination} /><span className="status">{trip.status}</span></div><div className="trip-card-body"><h3>{trip.title}</h3><TripMeta trip={trip} /><div className="trip-bottom"><Avatars count={trip.people} />{trip.slug ? <Button asChild variant="ghost" size="icon"><Link to="/trips/$tripId" params={{ tripId: trip.slug }} aria-label={`View ${trip.title}`}><ArrowRight /></Link></Button> : <Button variant="ghost" size="icon" aria-label={`View ${trip.title}`} onClick={() => setSelectedTrip(trip)}><ArrowRight /></Button>}</div></div></article>)}</div></> : <p className="py-12 text-sm text-muted-foreground">No trips match “{search}”.</p>}
           </section>
           <section className="poll-section"><div className="section-heading"><h2>A little input, a better trip</h2><span className="status">{vote ? 1 : 2} open polls</span></div><div className="poll-row"><span className="stat-icon sun"><Vote size={20} /></span><div className="flex-1"><h3>Where should we stay in Bali?</h3><p>Bali, here we come · {vote ? 'You voted' : '4 of 6 travelers voted'}</p></div><Button variant="outline" size="sm" onClick={() => setPanel('poll')}>{vote ? 'View Vote' : 'Cast Your Vote'}<ArrowRight /></Button></div></section>
         </div><aside className="right-column" aria-label="Budget and updates">
